@@ -23,6 +23,12 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   {
+    name: 'youtube.com/@oddtrolley',
+    href: 'https://www.youtube.com/@oddtrolley',
+    desc: 'strange stories from a very strange world. odd inventions, curious moments in history, and things that happened and probably shouldn’t have.',
+    status: 'live',
+  },
+  {
     name: 'largsweb.com',
     href: 'https://largsweb.com',
     desc: 'websites for small businesses in Largs, Ayrshire and beyond. clear prices, sensible running costs, and one person from start to finish.',
