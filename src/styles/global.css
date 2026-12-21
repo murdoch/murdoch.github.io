@@ -230,13 +230,17 @@ section {
   padding: 0;
   margin: 0;
   display: grid;
-  gap: 0;
+  /* One shared track sizing for every row, so names and descriptions stay
+     aligned down the column while the name track grows to fit the longest. */
+  grid-template-columns: minmax(22ch, max-content) 1fr auto;
+  row-gap: 0;
+  column-gap: 18px;
 }
 
 .proj li {
   display: grid;
-  grid-template-columns: 22ch 1fr auto;
-  gap: 18px;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
   padding: 14px 0;
   align-items: baseline;
 }
@@ -245,6 +249,7 @@ section {
   font-weight: 600;
   color: var(--ink);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .proj .name:hover {
@@ -690,6 +695,10 @@ section {
 
   .hero {
     padding: 64px 0 36px;
+  }
+
+  .proj {
+    grid-template-columns: 1fr;
   }
 
   .proj li {

@@ -23,7 +23,7 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   {
-    name: 'youtube.com/@oddtrolley',
+    name: '@oddtrolley',
     href: 'https://www.youtube.com/@oddtrolley',
     desc: 'strange stories from a very strange world. odd inventions, curious moments in history, and things that happened and probably shouldn’t have.',
     status: 'live',
