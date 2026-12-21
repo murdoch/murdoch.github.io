@@ -47,12 +47,6 @@ export const PROJECTS: Project[] = [
     status: 'live',
   },
   {
-    name: 'rogueprocess.tv',
-    href: 'https://rogueprocess.tv',
-    desc: 'a documentary series about the moments technology slipped its leash. every system fails. usually it is a person.',
-    status: 'live',
-  },
-  {
     name: 'forcepull.com',
     href: 'https://forcepull.com',
     desc: 'a job board built around relevance, not volume. no upsells, no email walls, no horseshit.',
