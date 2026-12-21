@@ -11,7 +11,7 @@ Small, low-risk cleanups. Each is a single PR's worth of work.
 - [x] Remove empty media query blocks in `src/styles/global.css`
 - [x] Guard `og:image` in `src/components/BaseHead.astro` so it doesn't render an invalid URL when `image` is undefined
 - [x] Delete redundant `src/env.d.ts` (the `tsconfig.json` `include` now covers it)
-- [ ] Pin Sharp to `^0.35.0` (stable) once it ships. Currently on `0.35.0-rc.5` for Node 25 prebuilt support.
+- [x] Pin Sharp to a stable release (now on `^0.35.6`)
 
 ## Improvements
 

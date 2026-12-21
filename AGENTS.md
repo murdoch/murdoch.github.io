@@ -13,9 +13,9 @@ Static personal blog at `https://www.murdo.ch`, built with Astro and deployed to
 - `@astrojs/sitemap`, `@astrojs/rss`
 - `astro-embed` for media embeds
 - `@astrojs/markdown-remark` to keep the unified markdown processor — see the gotcha below, this is load-bearing
-- `sharp` for image optimisation, on stable `^0.35.3`
+- `sharp` for image optimisation, on stable `^0.35.6`
 
-Both CI and local dev run Node 26.7.0, pinned in `.mise.toml` and in `deploy.yml`'s `node-version`. Keep the two in step — without the `.mise.toml` pin this repo follows the global mise `node = "latest"` and drifts away from CI on the next `mise up`. Astro 7's documented minimum is Node 22.12.
+Both CI and local dev run Node 26.13.1, pinned in `.mise.toml` and in `deploy.yml`'s `node-version`. Keep the two in step — without the `.mise.toml` pin this repo follows the global mise `node = "latest"` and drifts away from CI on the next `mise up`. Astro 7's documented minimum is Node 22.12.
 
 ## Commands
 
@@ -63,7 +63,7 @@ src/
 ## Gotchas
 
 - **`© 1978 AD` in `src/components/Footer.astro` is intentional.** It's Stephen's year of birth, not a placeholder. Don't "fix" it.
-- **Astro 7 defaults to the Sätteri markdown processor, and we deliberately don't use it.** `astro.config.mjs` sets `markdown.processor` to `unified()` from `@astrojs/markdown-remark`. This is required, not preference: `astro-embed` works through `astro-auto-import`, which is a remark plugin and hard-errors on `astro:config:setup` under Sätteri. Deleting the override breaks the build outright rather than subtly. Revisit if `astro-embed` gains Sätteri support.
+- **Astro 7 defaults to the Sätteri markdown processor, and we deliberately don't use it.** `astro.config.mjs` sets `markdown.processor` to `unified()` from `@astrojs/markdown-remark`. This is required, not preference: `astro-embed` works through `astro-auto-import`, which is a remark plugin and hard-errors on `astro:config:setup` under Sätteri. Deleting the override breaks the build outright rather than subtly. Revisit if `astro-embed` gains Sätteri support. Still true as of `astro-embed` 0.14.0, which depends on `astro-auto-import` ^0.6.0.
 - **`astro-embed` transforms bare URLs in MDX automatically.** A YouTube URL on its own line becomes a `<YouTube>` component (lite-youtube-embed facade, no cookies until the user clicks play). Don't assume the dependency is unused without grepping MDX for bare URLs.
 - **URLs are slug-derived from directory names.** Migration from Astro 4's legacy collections to the Content Layer API preserved this. `post.id` for an `index.mdx` file equals the parent directory name.
 - The RSS feed lives at `/rss.xml`. Autodiscovery is wired up in `BaseHead.astro`.
