@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { Picture, getImage } from 'astro:assets';
+import { YouTube } from 'astro-embed';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -12,7 +13,7 @@ interface Props {
 }
 
 const { post, prev, readingMinutes } = Astro.props;
-const { title, description, pubDate, heroImage, heroAlt } = post.data;
+const { title, description, pubDate, heroImage, heroAlt, video } = post.data;
 
 const ogImage = await getImage({
   src: heroImage,
@@ -31,6 +32,12 @@ const longDate = pubDate.toLocaleDateString('en-GB', {
 const imageSrc =
   typeof heroImage === 'string' ? heroImage : (heroImage as { src?: string })?.src ?? '';
 const imageFile = imageSrc.split('/').pop()?.split('?')[0] ?? '';
+
+// Posts that lead with a video still carry a heroImage for the og:image, so
+// the caption names whichever one is actually on the page.
+const videoId = video ? new URL(video).searchParams.get('v') ?? '' : '';
+const coverLabel = video ? 'video' : 'cover';
+const coverFile = video ? `youtube:${videoId}` : imageFile;
 ---
 
 <!doctype html>
@@ -60,16 +67,26 @@ const imageFile = imageSrc.split('/').pop()?.split('?')[0] ?? '';
       </header>
 
       <figure class="cover">
-        <Picture
-          src={heroImage}
-          alt={heroAlt}
-          width={1200}
-          height={675}
-          formats={['avif', 'webp', 'jpg', 'png']}
-        />
+        {
+          video ? (
+            <YouTube
+              id={video}
+              posterQuality="max"
+              playlabel={`Play: ${title}`}
+            />
+          ) : (
+            <Picture
+              src={heroImage}
+              alt={heroAlt}
+              width={1200}
+              height={675}
+              formats={['avif', 'webp', 'jpg', 'png']}
+            />
+          )
+        }
         <figcaption>
-          <span>cover</span>
-          <span>{imageFile}</span>
+          <span>{coverLabel}</span>
+          <span>{coverFile}</span>
         </figcaption>
       </figure>
 

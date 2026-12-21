@@ -472,9 +472,11 @@ section {
 }
 
 .cover img,
-.cover picture {
+.cover picture,
+.cover lite-youtube {
   width: 100%;
   height: auto;
+  max-width: none;
   display: block;
   aspect-ratio: 16 / 9;
   object-fit: cover;
