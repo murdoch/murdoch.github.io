@@ -59,6 +59,15 @@ src/
 - Hero images render at 800×450 with `<Picture>` and the `formats={["avif","webp","jpg","png"]}` array. Source images should be ≥800×450 (Astro 6 won't upscale).
 - Inline images: import as ES modules and pass to `<Picture>` (see `src/content/posts/3-assassins-creed-shadows/index.mdx` for the pattern).
 
+## Design
+
+All of it lives in `src/styles/global.css`. There is no component-scoped CSS.
+
+- **Two faces, two jobs.** Newsreader (serif) sets everything you read: body copy, headings, post titles, descriptions. JetBrains Mono sets the machinery around it: the top bar, the `#` section labels, dates, project names, the statusline footer, captions and code. Keep that split when adding anything, or the page stops holding together.
+- **Newsreader italic is a third `@font-face` and is deliberately not preloaded.** Only a page with an `<em>` in it fetches the file.
+- **The light and dark palettes are the same variable names twice**, once in `:root` and once under `@media (prefers-color-scheme: dark)`. Nothing else in the stylesheet hardcodes a colour, so a new rule should reach for a variable rather than a hex value. There is no toggle, by choice.
+- `--maxw` is the reading column and `--wide` is what the post cover breaks out to above 880px.
+
 ## Gotchas
 
 - **`© 1978 AD` in `src/components/Footer.astro` is intentional.** It's Stephen's year of birth, not a placeholder. Don't "fix" it.

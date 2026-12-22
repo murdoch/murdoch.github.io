@@ -10,21 +10,24 @@ const { crumbs = [{ label: '~' }] } = Astro.props;
 
 <header class="topbar">
   <div class="topbar-inner">
-    <span class="dot" aria-hidden="true"></span>
-    <a href="/">murdo.ch</a>
+    <a class="brand" href="/"><span class="dot" aria-hidden="true"></span>murdo.ch</a>
     {
-      crumbs.map((c) => (
-        <>
-          <span class="sep">/</span>
-          {c.href ? <a href={c.href}>{c.label}</a> : <span>{c.label}</span>}
-        </>
-      ))
+      crumbs.length > 0 && (
+        <span class="crumbs">
+          {crumbs.map((c) => (
+            <>
+              <span class="sep">/</span>
+              {c.href ? <a href={c.href}>{c.label}</a> : <span>{c.label}</span>}
+            </>
+          ))}
+        </span>
+      )
     }
     <span class="grow"></span>
-    <a href="/#writing">writing</a>
-    <span class="sep">·</span>
-    <a href="/#now">now</a>
-    <span class="sep">·</span>
-    <a href="/rss.xml">rss</a>
+    <nav class="nav">
+      <a href="/#writing">writing</a>
+      <a href="/#now">now</a>
+      <a href="/rss.xml">rss</a>
+    </nav>
   </div>
 </header>

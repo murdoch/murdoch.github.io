@@ -21,6 +21,18 @@
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 
+/* Newsreader now sets the body copy, so emphasis needs a real italic rather
+   than a synthesised slant. Deliberately not preloaded: the browser only
+   fetches it on a page that actually uses <em>. */
+@font-face {
+  font-family: 'Newsreader Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2") format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
 :root {
   color-scheme: light;
 
@@ -34,17 +46,38 @@
   --rule-soft: #e2dcc8;
 
   --accent:    #b8410d;
-  --accent-2:  #d97a2f;
   --link-hl:   rgba(184, 65, 13, 0.10);
   --selection: rgba(184, 65, 13, 0.22);
+  --grain:     rgba(120, 100, 60, 0.04);
 
-  --maxw: 740px;
+  /* The reading column, sized for ~70 characters of Newsreader at 18px.
+     --wide is what the cover image breaks out to on a roomy screen. */
+  --maxw: 648px;
+  --wide: 772px;
   --gutter: 32px;
 
   --mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --serif: "Newsreader Variable", Georgia, "Times New Roman", serif;
+}
 
-  --leading: 1.65;
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --bg:        #14120e;
+    --bg-2:      #1b1813;
+    --ink:       #ece5d6;
+    --ink-2:     #d8d0bf;
+    --muted:     #9c9484;
+    --faint:     #6b6456;
+    --rule:      #322d24;
+    --rule-soft: #262219;
+
+    --accent:    #e2793a;
+    --link-hl:   rgba(226, 121, 58, 0.14);
+    --selection: rgba(226, 121, 58, 0.28);
+    --grain:     rgba(255, 240, 200, 0.035);
+  }
 }
 
 *,
@@ -83,18 +116,19 @@ html {
 
 body {
   background: var(--bg);
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: 15px;
-  line-height: var(--leading);
-  font-feature-settings: "calt" 1, "ss01" 1;
+  color: var(--ink-2);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  background-image: radial-gradient(rgba(120, 100, 60, 0.04) 1px, transparent 1px);
+  background-image: radial-gradient(var(--grain) 1px, transparent 1px);
   background-size: 4px 4px;
   min-height: 100vh;
-  word-break: break-word;
+  /* break-word, not break-all: a long URL wraps rather than overflowing,
+     but ordinary words and flex layouts are left alone. */
+  overflow-wrap: break-word;
 }
 
 .page {
@@ -107,37 +141,64 @@ body {
 .topbar {
   border-bottom: 1px solid var(--rule);
   background: var(--bg);
+  font-family: var(--mono);
   font-size: 12.5px;
+  line-height: 1.4;
   color: var(--muted);
   letter-spacing: 0.01em;
+  font-feature-settings: "calt" 1, "ss01" 1;
 }
 
 .topbar-inner {
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: 10px var(--gutter);
+  padding: 11px var(--gutter);
   display: flex;
   align-items: center;
+  gap: 10px;
+}
+
+/* Nothing in the bar may wrap or be squeezed: it is one line of chrome, and
+   a flex item that shrinks below its text ends up breaking mid-word. */
+.topbar-inner > * {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.topbar .brand,
+.topbar .crumbs,
+.topbar .nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topbar .brand {
+  gap: 7px;
+  color: var(--ink);
+}
+
+.topbar .nav {
   gap: 14px;
 }
 
 .topbar .dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 3px rgba(184, 65, 13, 0.12);
-  display: inline-block;
-  flex-shrink: 0;
+  box-shadow: 0 0 0 3px var(--link-hl);
+  flex: 0 0 auto;
 }
 
 .topbar a {
   color: var(--muted);
   text-decoration: none;
+  transition: color 120ms;
 }
 
 .topbar a:hover {
-  color: var(--ink);
+  color: var(--accent);
 }
 
 .topbar .sep {
@@ -145,48 +206,51 @@ body {
 }
 
 .topbar .grow {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 12px;
 }
 
 /* HERO */
 .hero {
-  padding: 96px 0 56px;
+  padding: 92px 0 48px;
 }
 
 .hero .prompt {
+  font-family: var(--mono);
   color: var(--accent);
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  text-transform: lowercase;
-  margin-bottom: 18px;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  margin-bottom: 20px;
 }
 
 .hero h1 {
-  font-family: var(--serif);
-  font-size: clamp(40px, 7vw, 64px);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  font-size: clamp(46px, 11vw, 68px);
+  line-height: 1;
+  letter-spacing: -0.025em;
   font-weight: 500;
-  margin: 0 0 18px;
+  margin: 0 0 16px;
   color: var(--ink);
 }
 
 .hero .sub {
-  font-size: 15px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
   color: var(--muted);
   margin: 0;
 }
 
 /* SECTION + LABELS */
 section {
-  padding: 28px 0;
+  padding: 26px 0;
 }
 
 .s-label {
-  font-size: 12.5px;
+  font-family: var(--mono);
+  font-size: 12px;
   color: var(--muted);
   letter-spacing: 0.04em;
-  margin: 0 0 18px;
+  margin: 0 0 10px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -201,14 +265,12 @@ section {
 .s-label .rule {
   flex: 1;
   height: 0;
-  border-top: 1px dotted var(--rule);
+  border-top: 1px solid var(--rule-soft);
 }
 
 /* BIO */
 .bio p {
   margin: 0 0 14px;
-  max-width: 56ch;
-  font-size: 15px;
   color: var(--ink-2);
 }
 
@@ -233,50 +295,67 @@ section {
   list-style: none;
   padding: 0;
   margin: 0;
-  display: grid;
-  /* One shared track sizing for every row, so names and descriptions stay
-     aligned down the column while the name track grows to fit the longest. */
-  grid-template-columns: minmax(22ch, max-content) 1fr auto;
-  row-gap: 0;
-  column-gap: 18px;
 }
 
 .proj li {
   display: grid;
-  grid-template-columns: subgrid;
-  grid-column: 1 / -1;
-  padding: 14px 0;
+  grid-template-columns: 1fr auto;
+  column-gap: 16px;
   align-items: baseline;
+  padding: 16px 0;
+}
+
+.proj li + li {
+  border-top: 1px solid var(--rule-soft);
 }
 
 .proj .name {
+  grid-column: 1;
+  grid-row: 1;
+  font-family: var(--mono);
+  font-size: 14px;
   font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--ink);
   text-decoration: none;
-  white-space: nowrap;
+  border-bottom: 1px solid transparent;
+  transition: color 120ms, border-color 120ms;
+  justify-self: start;
 }
 
 .proj .name:hover {
   color: var(--accent);
-}
-
-.proj .name::before {
-  content: "→ ";
-  color: var(--accent);
-  font-weight: 400;
+  border-bottom-color: var(--accent);
 }
 
 .proj .desc {
+  grid-column: 1 / -1;
+  grid-row: 2;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
+  line-height: 1.55;
+  margin-top: 5px;
 }
 
 .proj .meta {
-  font-size: 12px;
-  color: var(--faint);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  grid-column: 2;
+  grid-row: 1;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
   white-space: nowrap;
+}
+
+.proj .meta::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-right: 6px;
+  vertical-align: 1px;
 }
 
 /* POSTS LIST */
@@ -286,15 +365,19 @@ section {
   margin: 0;
 }
 
+.posts li + li {
+  border-top: 1px solid var(--rule-soft);
+}
+
 .posts a {
   display: grid;
-  grid-template-columns: 12ch 1fr auto;
-  gap: 20px;
-  padding: 16px 0;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 22px;
+  padding: 18px 12px;
+  margin: 0 -12px;
   align-items: baseline;
   text-decoration: none;
   color: inherit;
-  position: relative;
   transition: background 120ms;
 }
 
@@ -303,43 +386,42 @@ section {
 }
 
 .posts .date {
+  font-family: var(--mono);
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
 }
 
 .posts .title {
+  display: block;
   color: var(--ink);
   font-weight: 500;
-  font-size: 15px;
+  font-size: 21px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.posts a:hover .title {
+  color: var(--accent);
 }
 
 .posts .desc {
-  color: var(--muted);
-  font-size: 13.5px;
-  font-weight: 400;
-  margin-top: 2px;
   display: block;
-}
-
-.posts .arrow {
-  color: var(--faint);
-  font-size: 14px;
-  transition: transform 140ms, color 140ms;
-}
-
-.posts a:hover .arrow {
-  color: var(--accent);
-  transform: translateX(3px);
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+  margin-top: 4px;
 }
 
 /* STATUSLINE / FOOTER */
 .statusline {
-  margin-top: 96px;
+  margin-top: 88px;
   border-top: 1px solid var(--rule);
   background: var(--bg-2);
-  font-size: 12px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.5;
   color: var(--muted);
   letter-spacing: 0.02em;
 }
@@ -347,10 +429,10 @@ section {
 .statusline-inner {
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: 14px var(--gutter);
+  padding: 13px var(--gutter);
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -359,22 +441,23 @@ section {
   color: var(--bg);
   padding: 2px 8px;
   font-weight: 600;
-  font-size: 11px;
+  font-size: 10.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .statusline .grow {
-  flex: 1;
+  flex: 1 1 auto;
 }
 
 .statusline a {
   color: var(--muted);
   text-decoration: none;
+  transition: color 120ms;
 }
 
 .statusline a:hover {
-  color: var(--ink);
+  color: var(--accent);
 }
 
 .statusline .sep {
@@ -383,8 +466,9 @@ section {
 
 /* POST PAGE */
 .crumb {
-  padding: 36px 0 8px;
-  font-size: 13px;
+  font-family: var(--mono);
+  padding: 34px 0 0;
+  font-size: 12.5px;
   color: var(--muted);
 }
 
@@ -394,7 +478,7 @@ section {
 }
 
 .crumb a:hover {
-  color: var(--ink);
+  color: var(--accent);
 }
 
 .crumb .slash {
@@ -406,62 +490,36 @@ section {
   color: var(--ink);
 }
 
-.frontmatter {
-  margin: 18px 0 28px;
-  padding: 16px 18px;
-  border: 1px solid var(--rule);
-  background: var(--bg);
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.85;
-  overflow-x: auto;
-}
-
-.frontmatter .fm-bar {
-  color: var(--faint);
-}
-
-.frontmatter .k {
-  color: var(--muted);
-}
-
-.frontmatter .v {
-  color: var(--ink);
-}
-
-.frontmatter .accent {
-  color: var(--accent);
-}
-
 .post-header {
-  padding: 24px 0 8px;
+  padding: 22px 0 0;
 }
 
 .post-header h1 {
-  font-family: var(--serif);
-  font-size: clamp(30px, 4.6vw, 42px);
-  line-height: 1.1;
-  letter-spacing: -0.015em;
+  font-size: clamp(32px, 8vw, 46px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   font-weight: 500;
-  margin: 0 0 14px;
+  margin: 0 0 12px;
   color: var(--ink);
 }
 
 .post-header .lede {
-  margin: 0 0 24px;
+  margin: 0 0 18px;
   color: var(--muted);
-  font-size: 16px;
-  line-height: 1.55;
+  font-size: 19px;
+  line-height: 1.5;
 }
 
 .post-header .meta {
-  font-size: 12.5px;
+  font-family: var(--mono);
+  font-size: 12px;
   color: var(--muted);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
   flex-wrap: wrap;
+  margin: 0;
 }
 
 .post-header .meta .sep {
@@ -469,7 +527,7 @@ section {
 }
 
 .cover {
-  margin: 28px 0 36px;
+  margin: 30px 0 34px;
   border: 1px solid var(--rule);
   background: var(--bg-2);
   position: relative;
@@ -525,10 +583,11 @@ section {
 }
 
 .cover figcaption {
+  font-family: var(--mono);
   padding: 8px 14px;
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--muted);
-  border-top: 1px dashed var(--rule);
+  border-top: 1px solid var(--rule);
   display: flex;
   justify-content: space-between;
   gap: 14px;
@@ -537,42 +596,35 @@ section {
 
 /* ARTICLE BODY */
 .body {
-  font-size: 15px;
-  line-height: 1.75;
   color: var(--ink-2);
-  padding: 8px 0 24px;
+  padding: 4px 0 24px;
 }
 
 .body p {
-  margin: 0 0 1.2em;
-  max-width: 64ch;
+  margin: 0 0 1.15em;
+}
+
+.body > :first-child {
+  margin-top: 0;
 }
 
 .body h2 {
-  font-size: 19px;
-  font-weight: 600;
+  font-size: 1.45em;
+  font-weight: 500;
+  line-height: 1.2;
   color: var(--ink);
-  letter-spacing: -0.01em;
-  margin: 2.2em 0 0.6em;
-}
-
-.body h2::before {
-  content: "## ";
-  color: var(--accent);
-  font-weight: 400;
+  letter-spacing: -0.015em;
+  margin: 2.1em 0 0.5em;
+  padding-top: 1.1em;
+  border-top: 1px solid var(--rule-soft);
 }
 
 .body h3 {
-  font-size: 16px;
+  font-size: 1.15em;
   font-weight: 600;
+  line-height: 1.3;
   color: var(--ink);
-  margin: 1.8em 0 0.5em;
-}
-
-.body h3::before {
-  content: "### ";
-  color: var(--accent);
-  font-weight: 400;
+  margin: 1.9em 0 0.4em;
 }
 
 .body a {
@@ -580,6 +632,7 @@ section {
   text-decoration: none;
   border-bottom: 1px solid var(--accent);
   padding: 0 1px;
+  transition: background 120ms;
 }
 
 .body a:hover {
@@ -587,36 +640,36 @@ section {
 }
 
 .body blockquote {
-  margin: 1.4em 0;
-  padding: 4px 0 4px 16px;
+  margin: 1.5em 0;
+  padding: 2px 0 2px 20px;
   border-left: 2px solid var(--accent);
   color: var(--ink);
-  font-style: normal;
-  max-width: 60ch;
+  font-size: 1.05em;
+  line-height: 1.55;
 }
 
 .body blockquote p {
-  margin: 0;
+  margin: 0 0 0.5em;
 }
 
-.body blockquote p::before {
-  content: "> ";
-  color: var(--accent);
+.body blockquote p:last-child {
+  margin-bottom: 0;
 }
 
 .body code {
+  font-family: var(--mono);
   background: var(--bg-2);
   padding: 1px 6px;
-  font-size: 0.92em;
+  font-size: 0.82em;
   border: 1px solid var(--rule-soft);
-  font-family: var(--mono);
 }
 
 .body pre {
+  font-family: var(--mono);
   background: var(--bg-2);
   border: 1px solid var(--rule-soft);
   padding: 14px 16px;
-  margin: 1.4em 0;
+  margin: 1.5em 0;
   font-size: 13px;
   line-height: 1.6;
   overflow-x: auto;
@@ -631,13 +684,12 @@ section {
 
 .body ul,
 .body ol {
-  margin: 0 0 1.2em;
-  padding-left: 1.4em;
-  max-width: 64ch;
+  margin: 0 0 1.15em;
+  padding-left: 1.3em;
 }
 
 .body li {
-  margin-bottom: 0.3em;
+  margin-bottom: 0.25em;
 }
 
 .body li::marker {
@@ -651,41 +703,47 @@ section {
 
 .body em {
   font-style: italic;
-  color: var(--ink);
+  color: inherit;
 }
 
 .body figure {
-  margin: 1.6em 0;
+  margin: 1.8em 0;
 }
 
-.body figure img,
+/* <picture> is inline by default, so a border on it drew stray hairline stubs
+   above and below the image it wraps. Block it out and border the img alone. */
 .body figure picture {
+  display: block;
+}
+
+.body figure img {
   width: 100%;
   height: auto;
   border: 1px solid var(--rule);
 }
 
 .body figcaption {
-  font-size: 12px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.5;
   color: var(--muted);
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 /* PAGER */
 .pager {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin: 48px 0 0;
+  gap: 12px;
+  margin: 44px 0 0;
   border-top: 1px solid var(--rule);
-  padding-top: 24px;
+  padding-top: 22px;
 }
 
 .pager a {
   display: block;
   padding: 14px 16px;
   border: 1px solid var(--rule);
-  background: var(--bg);
   text-decoration: none;
   color: inherit;
   transition: background 120ms, border-color 120ms;
@@ -697,15 +755,16 @@ section {
 }
 
 .pager .lbl {
+  font-family: var(--mono);
   font-size: 11px;
   color: var(--muted);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   margin-bottom: 4px;
 }
 
 .pager .t {
-  font-size: 14px;
+  font-size: 17px;
+  line-height: 1.3;
   color: var(--ink);
 }
 
@@ -723,36 +782,70 @@ section {
   outline-offset: 3px;
 }
 
-/* SMALL */
-@media (max-width: 560px) {
+/* ROOMY SCREENS: let the cover break out of the reading column. */
+@media (min-width: 880px) {
+  .cover {
+    width: var(--wide);
+    margin-left: calc((var(--maxw) - var(--wide)) / 2 - var(--gutter));
+  }
+}
+
+/* SMALL SCREENS */
+@media (max-width: 620px) {
   :root {
-    --gutter: 20px;
+    --gutter: 22px;
+  }
+
+  body {
+    font-size: 17px;
+  }
+
+  .topbar {
+    font-size: 12px;
+  }
+
+  .topbar-inner {
+    gap: 8px;
   }
 
   .hero {
-    padding: 64px 0 36px;
+    padding: 56px 0 32px;
   }
 
-  .proj {
-    grid-template-columns: 1fr;
+  .hero h1 {
+    margin-bottom: 14px;
   }
 
-  .proj li {
-    grid-template-columns: 1fr;
-    gap: 4px;
+  .statusline {
+    margin-top: 64px;
   }
 
-  .proj .meta {
-    order: -1;
+  /* Two tidy rows instead of one line that pushes the links to the right
+     edge and then wraps the overflow back under them. */
+  .statusline .grow {
+    flex-basis: 100%;
+    height: 0;
   }
 
+  /* Date above the title rather than in a column: at this width a date rail
+     costs a third of the line and squeezes titles into four words a line. */
   .posts a {
-    grid-template-columns: 10ch 1fr;
-    gap: 14px;
+    grid-template-columns: 1fr;
+    gap: 3px;
+    padding: 16px 10px;
+    margin: 0 -10px;
   }
 
-  .posts .arrow {
-    display: none;
+  .posts .title {
+    font-size: 20px;
+  }
+
+  .post-header .lede {
+    font-size: 17.5px;
+  }
+
+  .cover {
+    margin: 24px 0 28px;
   }
 
   .pager {
@@ -764,6 +857,14 @@ section {
   }
 }
 
+/* Very narrow phones: the breadcrumb in the bar repeats the one on the page,
+   so the bar keeps the site name and the navigation instead. */
+@media (max-width: 400px) {
+  .topbar .crumbs {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -772,5 +873,4 @@ section {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-
 }
