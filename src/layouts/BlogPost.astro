@@ -1,7 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { Picture, getImage } from 'astro:assets';
-import { YouTube } from 'astro-embed';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -44,9 +43,6 @@ const coverFile = video ? `youtube:${videoId}` : imageFile;
 <html lang="en">
   <head>
     <BaseHead title={`${title} · Stephen Murdoch`} description={description} image={ogImage.src} />
-    {/* The lite-youtube poster comes from YouTube's image CDN, a cold origin
-        needing its own DNS and TLS. Warm it while the page parses. */}
-    {video && <link rel="preconnect" href="https://i.ytimg.com" />}
   </head>
 
   <body>
@@ -72,18 +68,23 @@ const coverFile = video ? `youtube:${videoId}` : imageFile;
       <figure class="cover">
         {
           video ? (
-            <YouTube
-              id={video}
-              posterQuality="max"
-              playlabel={`Play: ${title}`}
-            />
+            <a class="cover-play" href={video} aria-label={`Watch on YouTube: ${title}`}>
+              <Picture
+                src={heroImage}
+                alt={heroAlt}
+                width={1200}
+                height={675}
+                formats={['avif', 'webp', 'jpg']}
+              />
+              <span class="cover-play-badge" aria-hidden="true" />
+            </a>
           ) : (
             <Picture
               src={heroImage}
               alt={heroAlt}
               width={1200}
               height={675}
-              formats={['avif', 'webp', 'jpg', 'png']}
+              formats={['avif', 'webp', 'jpg']}
             />
           )
         }
