@@ -44,6 +44,9 @@ const coverFile = video ? `youtube:${videoId}` : imageFile;
 <html lang="en">
   <head>
     <BaseHead title={`${title} · Stephen Murdoch`} description={description} image={ogImage.src} />
+    {/* The lite-youtube poster comes from YouTube's image CDN, a cold origin
+        needing its own DNS and TLS. Warm it while the page parses. */}
+    {video && <link rel="preconnect" href="https://i.ytimg.com" />}
   </head>
 
   <body>
