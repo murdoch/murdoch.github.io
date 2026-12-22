@@ -671,14 +671,6 @@ section {
   margin-top: 6px;
 }
 
-.body lite-youtube {
-  aspect-ratio: 16 / 9;
-  border: 1px solid var(--rule);
-  margin: 1.4em 0;
-  max-width: 100% !important;
-  overflow: hidden;
-}
-
 /* PAGER */
 .pager {
   display: grid;

@@ -1,6 +1,5 @@
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
-import embeds from 'astro-embed/integration';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
@@ -12,16 +11,14 @@ export default defineConfig({
     prefetchAll: true,
     defaultStrategy: 'hover',
   },
-  // Astro 7 defaults to the Sätteri markdown processor. We stay on unified
-  // because astro-embed (via astro-auto-import) is a remark plugin and refuses
-  // to load under Sätteri. It is doing real work: the bare YouTube URL in
-  // 3-assassins-creed-shadows becomes a lite-youtube facade. Revisit when
-  // astro-embed supports Sätteri.
+  // Astro 7 defaults to the Sätteri markdown processor. We stay on unified by
+  // choice now rather than necessity: astro-embed, which could not load under
+  // Sätteri, is gone. Switching processors would re-render every post, so it
+  // is a deliberate change to make on its own, not a side effect of this one.
   markdown: {
     processor: unified(),
   },
   integrations: [
-    embeds(),
     mdx(),
     sitemap()
   ],
