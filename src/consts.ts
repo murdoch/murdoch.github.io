@@ -14,11 +14,15 @@ export const BIO = [
   'I build software for the travel industry by day, and side projects with AI coding tools by night. I live by the sea in Largs, on the west coast of Scotland.',
 ];
 
+// A project that is simply live says so by being on the list, so the status
+// is only rendered when it is something other than 'live' (see index.astro).
+export type ProjectStatus = 'live' | 'building' | 'paused' | 'archived';
+
 export type Project = {
   name: string;
   href: string;
   desc: string;
-  status: string;
+  status: ProjectStatus;
 };
 
 export const PROJECTS: Project[] = [

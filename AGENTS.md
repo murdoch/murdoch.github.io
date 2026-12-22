@@ -38,7 +38,7 @@ src/
 │   ├── posts/[...slug].astro
 │   └── rss.xml.js
 ├── layouts/BlogPost.astro
-├── components/              # BaseHead, Header, Footer, FormattedDate
+├── components/              # BaseHead, Header, Footer
 ├── styles/global.css
 └── consts.ts                # SITE_TITLE, SITE_DESCRIPTION, SITE_IMAGE
 ```
@@ -74,6 +74,7 @@ All of it lives in `src/styles/global.css`. There is no component-scoped CSS.
 - **Astro 7 defaults to the Sätteri markdown processor, and `astro.config.mjs` overrides it to `unified()`.** This used to be load-bearing: `astro-embed` ran through `astro-auto-import`, a remark plugin that hard-errored under Sätteri. `astro-embed` was removed in December 2026, so the override is now preference, not necessity. Dropping it would re-render every post through a different processor, so treat that as its own change with its own review, not a tidy-up.
 - **There are no YouTube embeds, by choice.** A post with a `video:` in its frontmatter leads with its own `heroImage` as a poster, with a play badge linking out to YouTube (see `BlogPost.astro`). Nothing is fetched from YouTube, so no player script, no third-party connection, and no cookie consent question. A bare YouTube URL in MDX is now just a URL: link it by hand.
 - **URLs are slug-derived from directory names.** Migration from Astro 4's legacy collections to the Content Layer API preserved this. `post.id` for an `index.mdx` file equals the parent directory name.
+- **A project's `status` in `consts.ts` only renders when it isn't `live`.** Being on the now list already says a thing is live, so printing it against all five was decoration. Set `building`, `paused` or `archived` and the label appears.
 - The RSS feed lives at `/rss.xml`. Autodiscovery is wired up in `BaseHead.astro`.
 
 ## Where to look
